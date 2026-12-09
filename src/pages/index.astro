@@ -1,0 +1,103 @@
+---
+import { Image } from "astro:assets";
+import browseIcon from "../assets/browse-folders.svg?url";
+import wallpaper from "../assets/downloads-hero.webp";
+import logo from "../assets/downloads-logo.webp";
+import openIcon from "../assets/open-file.svg?url";
+import recentIcon from "../assets/recent-downloads.svg?url";
+import Creator from "../components/Creator.astro";
+import DockShowcase from "../components/DockShowcase.astro";
+import HeroCarousel from "../components/HeroCarousel.astro";
+import SiteIcon from "../components/SiteIcon.astro";
+import { privacyOnly, site, withBase } from "../data/site";
+import Layout from "../layouts/Layout.astro";
+
+if (privacyOnly) {
+  return Astro.redirect(withBase("privacy/"));
+}
+---
+
+<Layout>
+  <section class="hero" aria-labelledby="hero-title">
+    <Image
+      class="hero-wallpaper"
+      src={wallpaper}
+      alt=""
+      widths={[768, 1280, 1920, 2560, 3840]}
+      sizes="(max-width: 42rem) 48rem, 100vw"
+      format="webp"
+      quality={88}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero-content wrap">
+      <div class="hero-copy">
+        <img class="hero-logo" src={logo.src} width="64" height="64" alt="" />
+        <h1 id="hero-title">{site.name}</h1>
+        <p class="hero-platform">For PowerToys Command Palette</p>
+        <p class="hero-description">Find recent downloads, browse folders, and open the file you just saved.</p>
+        <div class="hero-actions">
+          <a class="hero-install" href="#install">Install Downloads</a>
+          <a class="hero-features" href="#features">Explore features <SiteIcon name="down" /></a>
+        </div>
+      </div>
+      <HeroCarousel />
+    </div>
+  </section>
+
+  <section id="features" class="wrap page-section" aria-labelledby="features-title">
+    <h2 id="features-title">Features</h2>
+    <ul class="feature-list" role="list">
+      <li data-reveal>
+        <img src={recentIcon} width="40" height="40" alt="" loading="lazy" />
+        <h3>Recent downloads</h3>
+        <p>Find recently modified files and see which ones are new.</p>
+      </li>
+      <li data-reveal>
+        <img src={browseIcon} width="40" height="40" alt="" loading="lazy" />
+        <h3>Browse folders</h3>
+        <p>Search your configured download folders by name or extension.</p>
+      </li>
+      <li data-reveal>
+        <img src={openIcon} width="40" height="40" alt="" loading="lazy" />
+        <h3>Act on the latest download</h3>
+        <p>Open it, copy it, or reveal it in File Explorer.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="dock" class="wrap page-section" aria-labelledby="dock-title" data-reveal>
+    <h2 id="dock-title">Downloads in the Dock</h2>
+    <p>Pin Recent downloads to see how many new files are waiting. Open them in List, Grid, or Gallery view.</p>
+    <DockShowcase />
+  </section>
+
+  <section id="install" class="wrap page-section" aria-labelledby="install-title">
+    <h2 id="install-title">Install Downloads</h2>
+    <p>Requires Microsoft PowerToys with Command Palette enabled.</p>
+    <a class="text-link" href={`${site.repository}/releases`}>GitHub releases <SiteIcon name="external" /></a>
+  </section>
+
+  <Creator />
+</Layout>
+
+<script>
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
+  if (motion.matches && "IntersectionObserver" in window) {
+    const reveal = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove("awaiting-reveal");
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.08 });
+
+    for (const section of document.querySelectorAll("[data-reveal]")) {
+      if (section.getBoundingClientRect().top >= window.innerHeight) {
+        section.classList.add("awaiting-reveal");
+        reveal.observe(section);
+      }
+    }
+  }
+</script>

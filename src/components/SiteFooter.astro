@@ -1,0 +1,26 @@
+---
+import SiteBrand from "./SiteBrand.astro";
+import SiteIcon from "./SiteIcon.astro";
+import { privacyOnly, site, withBase } from "../data/site";
+---
+
+<footer class="site-footer wrap">
+  <div class="footer-top">
+    <SiteBrand />
+    <a class="text-link" href="#page-top">Back to top <SiteIcon name="up" /></a>
+  </div>
+  <div class="footer-bottom">
+    <p>Made by <a href={site.author}>Ji&#345;&#237; Pol&#225;&#353;ek</a>{!privacyOnly && " / Free & open source"}</p>
+    <nav aria-label="Footer navigation">
+      {!privacyOnly && (
+        <>
+          <a href={site.repository}>GitHub</a>
+          <a href={`${site.repository}/releases`}>Releases</a>
+        </>
+      )}
+      <a href={privacyOnly ? `mailto:${site.supportEmail}` : `${site.repository}/issues`}>Support</a>
+      <a href={withBase("privacy/")}>Privacy</a>
+      <a href={site.author}>jiripolasek.com <SiteIcon name="external" /></a>
+    </nav>
+  </div>
+</footer>

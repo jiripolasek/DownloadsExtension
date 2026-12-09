@@ -1,0 +1,238 @@
+---
+import { Image } from "astro:assets";
+import dockCapture from "../assets/downloads-dock-list.webp";
+import homeCapture from "../assets/downloads-home-commands.webp";
+import SiteIcon from "./SiteIcon.astro";
+
+const slides = [
+  {
+    id: "home",
+    label: "Home commands",
+    image: homeCapture,
+    alt: "Command Palette Home showing Downloads, Browse download folders, and four commands for the latest download.",
+  },
+  {
+    id: "dock",
+    label: "Dock band",
+    image: dockCapture,
+    alt: "The Downloads Dock band shows a badge for three new files above the Recent downloads list and its details pane.",
+  },
+] as const;
+---
+
+<section class="hero-screenshot hero-carousel" aria-label="Downloads screenshots" aria-roledescription="carousel">
+  <div class="carousel-controls" hidden>
+    <button class="rotation-control" type="button" aria-label="Start slideshow" aria-controls="hero-slides">
+      <SiteIcon name="play" class="rotation-play" />
+      <SiteIcon name="pause" class="rotation-pause" />
+    </button>
+    <div class="slide-picker" role="group" aria-label="Choose a screenshot">
+      {slides.map(({ id, label }, index) => (
+        <button type="button" aria-controls={`hero-slide-${id}`} aria-pressed={index === 0}>{label}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="screenshot-frame hero-carousel-frame">
+    <div id="hero-slides" aria-live="off">
+      {slides.map(({ id, label, image, alt }, index) => (
+        <div id={`hero-slide-${id}`} class="hero-slide" hidden={index !== 0}
+          role="group" aria-roledescription="slide" aria-label={`${label}, ${index + 1} of ${slides.length}`}>
+          <a href={image.src}>
+            <Image
+              src={image}
+              alt={alt}
+              widths={[480, 768, 1024, image.width]}
+              sizes="(max-width: 42rem) calc(100vw - 2rem), (max-width: 56rem) 40rem, (max-width: 70rem) 55vw, 38rem"
+              format="webp"
+              quality={92}
+              loading="eager"
+            />
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>(".hero-carousel");
+  const controls = carousel?.querySelector<HTMLElement>(".carousel-controls");
+  const viewport = carousel?.querySelector<HTMLElement>("#hero-slides");
+  const rotation = controls?.querySelector<HTMLButtonElement>(".rotation-control");
+  const slides = Array.from(viewport?.querySelectorAll<HTMLElement>(".hero-slide") ?? []);
+  const choices = Array.from(controls?.querySelectorAll<HTMLButtonElement>(".slide-picker button") ?? []);
+
+  if (carousel && controls && viewport && rotation && slides.length > 1) {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const rotationDelay = 7_000;
+    let activeSlide = 0;
+    let rotationEnabled = !motion.matches;
+    let inView = !("IntersectionObserver" in window);
+    let hovered = false;
+    let timer: number | undefined;
+
+    function showSlide(index: number) {
+      if (index === activeSlide) return;
+
+      slides[activeSlide].hidden = true;
+      choices[activeSlide].setAttribute("aria-pressed", "false");
+      slides[index].hidden = false;
+      slides[index].classList.add("slide-enter");
+      choices[index].setAttribute("aria-pressed", "true");
+      activeSlide = index;
+    }
+
+    const updateRotation = () => {
+      window.clearTimeout(timer);
+      const label = rotationEnabled ? "Pause slideshow" : "Start slideshow";
+      rotation.setAttribute("aria-label", label);
+      rotation.title = label;
+      rotation.toggleAttribute("data-playing", rotationEnabled);
+      viewport.setAttribute("aria-live", rotationEnabled ? "off" : "polite");
+
+      if (rotationEnabled && inView && !hovered && !document.hidden) {
+        timer = window.setTimeout(() => {
+          showSlide((activeSlide + 1) % slides.length);
+          updateRotation();
+        }, rotationDelay);
+      }
+    };
+
+    function pause() {
+      rotationEnabled = false;
+      updateRotation();
+    }
+
+    rotation.addEventListener("click", () => {
+      rotationEnabled = !rotationEnabled;
+      updateRotation();
+    });
+    choices.forEach((choice, index) => choice.addEventListener("click", () => {
+      pause();
+      showSlide(index);
+    }));
+    carousel.addEventListener("focusin", (event) => {
+      if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) pause();
+    });
+    carousel.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      hovered = true;
+      updateRotation();
+    });
+    carousel.addEventListener("pointerleave", () => {
+      hovered = false;
+      updateRotation();
+    });
+    document.addEventListener("visibilitychange", updateRotation);
+    motion.addEventListener("change", (event) => {
+      if (event.matches) pause();
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.intersectionRatio >= 0.3;
+        updateRotation();
+      }, { threshold: 0.3 });
+      observer.observe(carousel);
+    }
+
+    controls.hidden = false;
+    updateRotation();
+  }
+</script>
+
+<style>
+  .hero-carousel {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .hero-carousel-frame {
+    order: -1;
+  }
+
+  #hero-slides {
+    aspect-ratio: 28 / 15;
+  }
+
+  .hero-slide,
+  .hero-slide a {
+    display: block;
+    height: 100%;
+  }
+
+  .hero-slide a:focus-visible {
+    outline-offset: -2px;
+    border-radius: 0.5rem;
+  }
+
+  .hero-slide :global(img) {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .carousel-controls, .slide-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+  }
+
+  .carousel-controls[hidden], .hero-slide[hidden],
+  .rotation-control[data-playing] :global(.rotation-play),
+  .rotation-control:not([data-playing]) :global(.rotation-pause) {
+    display: none;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: #b6c8d6;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .rotation-control {
+    width: 2rem;
+    padding: 0;
+    border-color: #a4d2de40;
+  }
+
+  button:hover, button[aria-pressed="true"] {
+    background: #a4d2de20;
+    color: var(--hero-text);
+  }
+
+  button[aria-pressed="true"] {
+    border-color: #a4d2de40;
+  }
+
+  @media (forced-colors: active) {
+    button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .slide-enter {
+      animation: hero-slide-in 280ms var(--reveal-ease) backwards;
+    }
+  }
+
+  @keyframes hero-slide-in {
+    from { opacity: 0.45; }
+  }
+</style>

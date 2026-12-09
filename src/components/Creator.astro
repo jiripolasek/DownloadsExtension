@@ -1,0 +1,16 @@
+---
+import SiteIcon from "./SiteIcon.astro";
+import { site, withBase } from "../data/site";
+---
+
+<section class="creator wrap" aria-label="About the creator">
+  <span class="creator-mark" style={`--creator-logo: url('${withBase("jiri-polasek.png")}')`} aria-hidden="true"></span>
+  <div>
+    <p class="eyebrow">An independent little project</p>
+    <p>
+      Made with care by <a href={site.author}>Ji&#345;&#237; Pol&#225;&#353;ek</a>.<br />
+      <span>For people who like their tools to get out of the way.</span>
+    </p>
+  </div>
+  <a class="text-link" href={site.authorGitHub}>Say hello on GitHub <SiteIcon name="external" /></a>
+</section>

@@ -1,0 +1,68 @@
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const storageKey = "downloads-theme";
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyStoredTheme() {
+      try {
+        const theme = localStorage.getItem(storageKey);
+        if (theme === "light" || theme === "dark") {
+          root.dataset.theme = theme;
+        } else {
+          delete root.dataset.theme;
+        }
+      } catch {
+        // Follow the system theme if storage is unavailable.
+      }
+    }
+
+    function getTheme() {
+      return root.dataset.theme ?? (systemTheme.matches ? "dark" : "light");
+    }
+
+    applyStoredTheme();
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggle = document.querySelector("[data-theme-toggle]");
+      if (!toggle) return;
+
+      function updateToggle() {
+        const next = getTheme() === "dark" ? "light" : "dark";
+        const label = `Switch to ${next} theme`;
+        toggle.dataset.nextTheme = next;
+        toggle.setAttribute("aria-label", label);
+        toggle.title = label;
+      }
+
+      function setTheme(theme) {
+        root.dataset.theme = theme;
+        try {
+          localStorage.setItem(storageKey, theme);
+        } catch {
+          // Keep the new theme for this visit.
+        }
+        updateToggle();
+      }
+
+      window.astroThemeToggle = { getTheme, setTheme };
+
+      systemTheme.addEventListener("change", updateToggle);
+      window.addEventListener("storage", (event) => {
+        if (event.key === storageKey || event.key === null) {
+          applyStoredTheme();
+          updateToggle();
+        }
+      });
+
+      updateToggle();
+      toggle.hidden = false;
+
+      document.fonts.load('1em "Site Segoe Icons"', "\uE706").then((fonts) => {
+        if (fonts.length) root.dataset.segoeIcons = "";
+      }, () => {
+        // Keep the vector icons if Segoe is unavailable.
+      });
+    }, { once: true });
+  })();
+</script>

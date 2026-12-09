@@ -1,0 +1,52 @@
+---
+const icons = {
+  sun: ["\uE706", "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"],
+  moon: ["\uE708", "M20.9 13a9 9 0 0 1-9.9-9.9A9 9 0 1 0 20.9 13Z"],
+  up: ["\uE74A", "M12 19V5m-6 6 6-6 6 6"],
+  down: ["\uE74B", "M12 5v14m-6-6 6 6 6-6"],
+  play: ["\uE768", "M8 5l12 7-12 7Z"],
+  pause: ["\uE769", "M9 5v14m6-14v14"],
+  external: ["\uE8A7", "M6 18 18 6M7 6h11v11"],
+} as const;
+
+interface Props {
+  name: keyof typeof icons;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const [glyph, fallback] = icons[name];
+---
+
+<span class:list={["site-icon", className]} aria-hidden="true">
+  <span class="site-icon-glyph">{glyph}</span>
+  <svg class="site-icon-fallback" width="1em" height="1em" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d={fallback} />
+  </svg>
+</span>
+
+<style>
+  .site-icon {
+    display: inline-flex;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    align-items: center;
+    justify-content: center;
+    vertical-align: -0.125em;
+  }
+
+  .site-icon-glyph {
+    display: none;
+    font: 1em/1 "Site Segoe Icons";
+  }
+
+  :global(:root[data-segoe-icons]) .site-icon-glyph {
+    display: block;
+  }
+
+  :global(:root[data-segoe-icons]) .site-icon-fallback {
+    display: none;
+  }
+</style>

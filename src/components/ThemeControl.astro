@@ -1,0 +1,38 @@
+---
+import SiteIcon from "./SiteIcon.astro";
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle hidden>
+  <SiteIcon name="sun" class="theme-icon-sun" />
+  <SiteIcon name="moon" class="theme-icon-moon" />
+</button>
+
+<script>
+  import { getTheme, handleToggleClick, setTheme } from "astro-theme-toggle/client";
+
+  const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  toggle?.addEventListener("click", (event) => {
+    const activeTransition = "activeViewTransition" in document
+      ? Boolean(document.activeViewTransition)
+      : CSS.supports("selector(:active-view-transition)") && document.documentElement.matches(":active-view-transition");
+    if (activeTransition) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTheme(getTheme() === "dark" ? "light" : "dark");
+      return;
+    }
+
+    const rect = toggle.getBoundingClientRect();
+    handleToggleClick({
+      clientX: event.detail === 0 ? rect.left + rect.width / 2 : event.clientX,
+      clientY: event.detail === 0 ? rect.top + rect.height / 2 : event.clientY,
+    });
+  });
+</script>
+
+<style>
+  .theme-toggle[data-next-theme="light"] :global(.theme-icon-moon),
+  .theme-toggle[data-next-theme="dark"] :global(.theme-icon-sun) {
+    display: none;
+  }
+</style>

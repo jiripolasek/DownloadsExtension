@@ -1,0 +1,19 @@
+---
+import logo from "../assets/downloads-logo.webp";
+import { privacyOnly, site, withBase } from "../data/site";
+---
+
+<a class="brand" href={withBase(privacyOnly ? "privacy/" : "")}>
+  {!privacyOnly && <img src={logo.src} width="28" height="28" alt="" />}
+  {site.name}
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>

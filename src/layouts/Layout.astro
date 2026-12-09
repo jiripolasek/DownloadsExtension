@@ -1,0 +1,55 @@
+---
+import "@fontsource-variable/sora";
+import soraLatin from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
+import SiteBrand from "../components/SiteBrand.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ThemeControl from "../components/ThemeControl.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import { privacyOnly, site, withBase } from "../data/site";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+}
+
+const { title = "Downloads for Command Palette", description = site.description, path = "" } = Astro.props;
+const canonical = new URL(withBase(path), Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preload" href={soraLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    <title>{title}</title>
+    <ThemeScript />
+  </head>
+  <body id="page-top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <SiteBrand />
+        <div class="header-actions">
+          {!privacyOnly && (
+            <nav aria-label="Main navigation">
+              <a href={withBase("#features")}>Features</a>
+              <a href={withBase("#dock")}>Dock</a>
+              <a href={withBase("#install")}>Install</a>
+            </nav>
+          )}
+          <ThemeControl />
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

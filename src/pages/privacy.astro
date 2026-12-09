@@ -1,0 +1,43 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Privacy Policy | Downloads for Command Palette"
+  description="Downloads for Command Palette processes your files on your device and collects no personal data."
+  path="privacy/"
+>
+  <article class="wrap page-section policy" aria-labelledby="privacy-title">
+    <header>
+      <h1 id="privacy-title">Privacy Policy</h1>
+      <p class="updated">Last updated <time datetime="2026-12-09">December 9, 2026</time></p>
+    </header>
+
+    <p>
+      Downloads for Command Palette processes your files on your device. It collects no personal data
+      and sends no data to us or third parties.
+    </p>
+    <p>
+      This website uses no analytics. Its host, GitHub Pages,{" "}
+      <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs IP addresses for security</a>.
+    </p>
+  </article>
+</Layout>
+
+<style>
+  .policy {
+    max-width: 46rem;
+  }
+
+  header {
+    margin-bottom: 1.5rem;
+  }
+
+  .updated {
+    color: var(--muted);
+  }
+
+  p + p {
+    margin-top: 0.75rem;
+  }
+</style>
