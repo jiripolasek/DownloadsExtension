@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <CmdPalPackagingTemplateVersion>8</CmdPalPackagingTemplateVersion>
+    <CmdPalRepositoryRoot>$(MSBuildThisFileDirectory)..</CmdPalRepositoryRoot>
+    <CmdPalRepositoryRoot>$([MSBuild]::NormalizeDirectory('$(CmdPalRepositoryRoot)'))</CmdPalRepositoryRoot>
+
+    <CmdPalExtensionProject>$(CmdPalRepositoryRoot)src/JPSoftworks.DownloadsExtension/JPSoftworks.DownloadsExtension.csproj</CmdPalExtensionProject>
+    <CmdPalExtensionProjectReference>../JPSoftworks.DownloadsExtension/JPSoftworks.DownloadsExtension.csproj</CmdPalExtensionProjectReference>
+    <CmdPalExtensionAssemblyName>JPSoftworks.DownloadsExtension</CmdPalExtensionAssemblyName>
+
+    <CmdPalPackageProject>$(CmdPalRepositoryRoot)src/JPSoftworks.DownloadsExtension.Package/JPSoftworks.DownloadsExtension.Package.wapproj</CmdPalPackageProject>
+    <CmdPalPackageManifest>$(CmdPalRepositoryRoot)src/JPSoftworks.DownloadsExtension.Package/Package.appxmanifest</CmdPalPackageManifest>
+    <CmdPalPackageExecutable>JPSoftworks.DownloadsExtension/JPSoftworks.DownloadsExtension.exe</CmdPalPackageExecutable>
+    <CmdPalPackageProjectGuid>a12d9441-973b-4758-939e-2e1b879d3846</CmdPalPackageProjectGuid>
+
+    <CmdPalTargetFramework>net11.0-windows10.0.26100.0</CmdPalTargetFramework>
+    <CmdPalTargetPlatformVersion>10.0.26100.0</CmdPalTargetPlatformVersion>
+    <CmdPalTargetPlatformMinVersion>10.0.19041.0</CmdPalTargetPlatformMinVersion>
+    <CmdPalRuntimeIdentifiers>win-x64;win-arm64</CmdPalRuntimeIdentifiers>
+    <CmdPalDefaultLanguage>en-US</CmdPalDefaultLanguage>
+
+    <CmdPalArtifactsPath>$(CmdPalRepositoryRoot)artifacts</CmdPalArtifactsPath>
+    <CmdPalArtifactsPath>$([MSBuild]::NormalizeDirectory('$(CmdPalArtifactsPath)'))</CmdPalArtifactsPath>
+    <CmdPalSupportsNativeAot>true</CmdPalSupportsNativeAot>
+    <CmdPalWindowsSdkBuildToolsVersion>10.0.22621.2428</CmdPalWindowsSdkBuildToolsVersion>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,103 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PackageManifestPath>$(CmdPalPackageManifest)</PackageManifestPath>
+    <WindowsSdkPackageVersion>10.0.26100.57</WindowsSdkPackageVersion>
+
+    <RuntimeIdentifiers>$(CmdPalRuntimeIdentifiers)</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+
+    <PublishProfile Condition="'$(_IsPublishing)' == 'true'">win-$(Platform).pubxml</PublishProfile>
+    <DebugType>embedded</DebugType>
+
+    <AssemblyName>$(CmdPalExtensionAssemblyName)</AssemblyName>
+    <Company>Jiri Polasek</Company>
+    <Copyright>(c) Jiri Polasek</Copyright>
+    <NeutralLanguage>$(CmdPalDefaultLanguage)</NeutralLanguage>
+    <Product>Downloads for Command Palette</Product>
+    <AssemblyTitle>Downloads for Command Palette</AssemblyTitle>
+    <CmdPalDetailsWinmd Condition="'$(CmdPalDetailsWinmd)' == ''">$(CmdPalRepositoryRoot)eng\CmdPalSdk\Microsoft.CommandPalette.Extensions.winmd</CmdPalDetailsWinmd>
+    <CsWinRTIncludes>Microsoft.CommandPalette.Extensions.IDetails2</CsWinRTIncludes>
+  </PropertyGroup>
+
+  <Target Name="SetCmdPalDetailsProjectionDirectory" BeforeTargets="CsWinRTPrepareProjection">
+    <PropertyGroup>
+      <CsWinRTGeneratedFilesDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Generated Files', 'CmdPal Details'))</CsWinRTGeneratedFilesDir>
+    </PropertyGroup>
+  </Target>
+
+  <ItemGroup>
+    <None Update="Assets\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+    <CsWinRTInputs Include="$(CmdPalDetailsWinmd)" />
+    <None Include="$(CmdPalDetailsWinmd)" Link="Microsoft.CommandPalette.Extensions.winmd"
+          CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JPSoftworks.CommandPalette.Extensions.Toolkit" />
+    <!-- The package's build assets copy its older WinMD. -->
+    <PackageReference Include="Microsoft.CommandPalette.Extensions" ExcludeAssets="build" />
+    <PackageReference Include="Microsoft.Windows.CsWin32">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Windows.CsWinRT" />
+    <PackageReference Include="Shmuelie.WinRTServer" />
+    <PackageReference Include="System.Drawing.Common" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Native AOT and trimming are deployment-time opt-ins. -->
+    <PublishAot Condition="'$(PublishAot)' == ''">false</PublishAot>
+    <PublishTrimmed Condition="'$(PublishTrimmed)' == ''">false</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <SelfContained>true</SelfContained>
+
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <CsWinRTAotOptimizerEnabled>true</CsWinRTAotOptimizerEnabled>
+    <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
+    <!-- Suppress DynamicallyAccessedMemberTypes.PublicParameterlessConstructor in fallback code path of Windows SDK projection -->
+    <WarningsNotAsErrors>IL2081</WarningsNotAsErrors>
+
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <IsAotCompatible>true</IsAotCompatible>
+
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+  </PropertyGroup>
+
+  <Target Name="UpdateVersionFromPackageManifest" BeforeTargets="GetAssemblyVersion;BeforeBuild">
+    <XmlPeek XmlInputPath="$(PackageManifestPath)" Query="/appx:Package/appx:Identity/@Version" Namespaces="&lt;Namespace Prefix='appx' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10'/&gt;">
+      <Output TaskParameter="Result" PropertyName="appxManifestVersion" />
+    </XmlPeek>
+
+    <Message Importance="High" Text="Set project version to match Appx manifest: $(appxManifestVersion)" />
+
+    <PropertyGroup>
+      <Version>$(appxManifestVersion)</Version>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="KillRunningExecutable" BeforeTargets="Build;Deploy;Publish" Condition="'$(SkipKillRunningExecutable)' != 'true'">
+    <Exec Command="powershell -NoProfile -NonInteractive -Command &quot;Get-Process | Where-Object ProcessName -EQ '$(AssemblyName)' | Stop-Process -Force -ErrorAction Stop&quot;" ContinueOnError="WarnAndContinue" />
+  </Target>
+
+</Project>
