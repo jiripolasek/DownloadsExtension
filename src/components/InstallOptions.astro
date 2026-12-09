@@ -1,0 +1,109 @@
+---
+import storeBadge from "../assets/microsoft-store-badge.svg?url";
+import { site } from "../data/site";
+import SiteIcon from "./SiteIcon.astro";
+
+const storeUrl = `https://apps.microsoft.com/detail/${site.storeProductId}`;
+---
+
+<section id="install" class="wrap page-section" aria-labelledby="install-title">
+  <h2 id="install-title">Install Downloads</h2>
+  <p>Requires <a href="https://apps.microsoft.com/detail/XP89DCGQ3K6VLD">Microsoft PowerToys</a> with Command Palette enabled.</p>
+  <ul class="install-options" role="list">
+    <li>
+      <div class="method-icon"><SiteIcon name="store" /></div>
+      <h3>Microsoft Store</h3>
+      <a class="store-badge" href={storeUrl}>
+        <img src={storeBadge} width="161" height="44" alt="Get Downloads from the Microsoft Store" />
+      </a>
+    </li>
+    <li>
+      <div class="method-icon"><SiteIcon name="terminal" /></div>
+      <h3>WinGet</h3>
+      <p>Install from the Microsoft Store source.</p>
+      <pre><code>winget install <span>--exact</span> <span>--id {site.storeProductId}</span> <span>--source msstore</span></code></pre>
+    </li>
+    <li>
+      <div class="method-icon"><SiteIcon name="download" /></div>
+      <h3>Manual</h3>
+      <p>Browse release files or build from source.</p>
+      <div class="manual-links">
+        <a href={`${site.repository}/releases`}>GitHub releases</a>
+        <a href={`${site.repository}#installation`}>Build instructions</a>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .install-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .install-options li {
+    padding: clamp(1rem, 2.2vw, 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--control-hover) 30%, var(--page));
+  }
+
+  .method-icon {
+    margin-bottom: 0.5rem;
+    color: light-dark(#087568, var(--hero-accent));
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  h3 {
+    font-weight: 600;
+  }
+
+  .install-options p {
+    color: var(--muted);
+  }
+
+  .store-badge {
+    display: block;
+    width: min(100%, 20.5rem);
+    margin-top: 1rem;
+    border-radius: 0.5rem;
+  }
+
+  .store-badge img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  pre {
+    margin: 0.75rem 0 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--header);
+    font-size: 0.875rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  code span {
+    white-space: nowrap;
+  }
+
+  .manual-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    margin-top: 0.75rem;
+  }
+
+  @media (max-width: 46rem) {
+    .install-options {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

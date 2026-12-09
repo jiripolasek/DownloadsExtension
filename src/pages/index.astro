@@ -3,11 +3,13 @@ import { Image } from "astro:assets";
 import browseIcon from "../assets/browse-folders.svg?url";
 import wallpaper from "../assets/downloads-hero.webp";
 import logo from "../assets/downloads-logo.webp";
+import archiveIcon from "../assets/extract-archive.svg?url";
 import openIcon from "../assets/open-file.svg?url";
 import recentIcon from "../assets/recent-downloads.svg?url";
 import Creator from "../components/Creator.astro";
 import DockShowcase from "../components/DockShowcase.astro";
 import HeroCarousel from "../components/HeroCarousel.astro";
+import InstallOptions from "../components/InstallOptions.astro";
 import SiteIcon from "../components/SiteIcon.astro";
 import { privacyOnly, site, withBase } from "../data/site";
 import Layout from "../layouts/Layout.astro";
@@ -35,7 +37,7 @@ if (privacyOnly) {
         <img class="hero-logo" src={logo.src} width="64" height="64" alt="" />
         <h1 id="hero-title">{site.name}</h1>
         <p class="hero-platform">For PowerToys Command Palette</p>
-        <p class="hero-description">Find recent downloads, browse folders, and open the file you just saved.</p>
+        <p class="hero-description">Find recent downloads, browse folders, and open files or extract archives.</p>
         <div class="hero-actions">
           <a class="hero-install" href="#install">Install Downloads</a>
           <a class="hero-features" href="#features">Explore features <SiteIcon name="down" /></a>
@@ -63,6 +65,11 @@ if (privacyOnly) {
         <h3>Act on the latest download</h3>
         <p>Open it, copy it, or reveal it in File Explorer.</p>
       </li>
+      <li data-reveal>
+        <img src={archiveIcon} width="40" height="40" alt="" loading="lazy" />
+        <h3>Extract archives</h3>
+        <p>Choose <strong>Extract and open</strong> from the file menu to unpack a ZIP, 7z, RAR, TAR, or TAR.GZ (.tgz) archive and open the new folder.</p>
+      </li>
     </ul>
   </section>
 
@@ -72,11 +79,7 @@ if (privacyOnly) {
     <DockShowcase />
   </section>
 
-  <section id="install" class="wrap page-section" aria-labelledby="install-title">
-    <h2 id="install-title">Install Downloads</h2>
-    <p>Requires Microsoft PowerToys with Command Palette enabled.</p>
-    <a class="text-link" href={`${site.repository}/releases`}>GitHub releases <SiteIcon name="external" /></a>
-  </section>
+  <InstallOptions />
 
   <Creator />
 </Layout>
